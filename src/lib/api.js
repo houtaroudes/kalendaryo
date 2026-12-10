@@ -81,15 +81,19 @@ async function takenOn(dateKey) {
       .filter((b) => b.starts_at.startsWith(dateKey) && b.status !== 'cancelled')
       .map((b) => ({ dateKey, start: minutesFromStamp(b.starts_at), durationMinutes: b.duration_minutes }))
   }
+  // Only these three columns are selectable by anon, by column grant, and the
+  // row policy limits anon to confirmed bookings. Asking for customer columns
+  // here would fail with permission denied, which is the point: the public flow
+  // can see that a slot is taken without seeing who took it. Before the grant
+  // existed this query returned zero rows, so every slot looked free.
   const { data, error } = await supabase
     .from('bookings')
     .select('starts_at, duration_minutes, status')
+    .eq('status', 'confirmed')
     .gte('starts_at', `${dateKey}T00:00:00`)
     .lte('starts_at', `${dateKey}T23:59:59`)
   if (error) throw new Error(error.message)
-  return data
-    .filter((b) => b.status !== 'cancelled')
-    .map((b) => ({ dateKey, start: minutesFromStamp(b.starts_at), durationMinutes: b.duration_minutes }))
+  return data.map((b) => ({ dateKey, start: minutesFromStamp(b.starts_at), durationMinutes: b.duration_minutes }))
 }
 
 export async function getSlots(service, dateKey) {

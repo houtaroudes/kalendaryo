@@ -85,6 +85,19 @@ test('the last slot must finish before closing', () => {
   )
 })
 
+test('a taken slot is hidden and a partial overlap also hides the start', () => {
+  // The public flow learns about taken times from the booked_slots view, so a
+  // booking that lands mid grid must still block the start it overlaps.
+  const windows = [{ weekday: 1, start: '09:00', end: '12:00' }]
+  const taken = [{ dateKey: '2026-10-05', start: 555, durationMinutes: 30 }]
+  const slots = buildSlots({ dateKey: '2026-10-05', windows, durationMinutes: 60, taken })
+  // 9:00 to 10:00 contains the 9:15 booking, so it goes; 10:00 and 11:00 stay.
+  assert.deepEqual(
+    slots.map((s) => s.start),
+    [600, 660],
+  )
+})
+
 test('a custom step grid is respected', () => {
   const windows = [{ weekday: 1, start: '09:00', end: '11:00' }]
   const slots = buildSlots({ dateKey: '2026-10-05', windows, durationMinutes: 30, step: 15 })
