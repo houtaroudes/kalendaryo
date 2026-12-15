@@ -98,6 +98,31 @@ test('a taken slot is hidden and a partial overlap also hides the start', () => 
   )
 })
 
+test('a split day offers the morning and afternoon starts once each', () => {
+  const windows = [
+    { weekday: 1, start: '09:00', end: '12:00' },
+    { weekday: 1, start: '13:00', end: '17:00' },
+  ]
+  const slots = buildSlots({ dateKey: '2026-10-05', windows, durationMinutes: 60 })
+  assert.deepEqual(
+    slots.map((s) => s.start),
+    [540, 600, 660, 780, 840, 900, 960],
+  )
+})
+
+test('two windows that overlap offer each start once', () => {
+  const windows = [
+    { weekday: 1, start: '09:00', end: '12:00' },
+    { weekday: 1, start: '11:00', end: '14:00' },
+  ]
+  const slots = buildSlots({ dateKey: '2026-10-05', windows, durationMinutes: 60 })
+  assert.deepEqual(
+    slots.map((s) => s.start),
+    [540, 600, 660, 720, 780],
+  )
+  assert.equal(new Set(slots.map((s) => s.start)).size, slots.length)
+})
+
 test('a custom step grid is respected', () => {
   const windows = [{ weekday: 1, start: '09:00', end: '11:00' }]
   const slots = buildSlots({ dateKey: '2026-10-05', windows, durationMinutes: 30, step: 15 })

@@ -74,6 +74,7 @@ export function buildSlots({ dateKey, windows, durationMinutes, taken = [], step
     .map((b) => [b.start, b.start + b.durationMinutes])
 
   const slots = []
+  const offered = new Set()
   for (const w of windows) {
     if (w.weekday !== weekday) continue
     const open = minutesOf(w.start)
@@ -81,7 +82,9 @@ export function buildSlots({ dateKey, windows, durationMinutes, taken = [], step
     for (let start = open; start + durationMinutes <= close; start += grid) {
       const end = start + durationMinutes
       const clash = busy.some(([s, e]) => start < e && end > s)
-      if (!clash) slots.push({ start, label: labelOf(start) })
+      if (clash || offered.has(start)) continue
+      offered.add(start)
+      slots.push({ start, label: labelOf(start) })
     }
   }
   return slots.sort((a, b) => a.start - b.start)
